@@ -38,7 +38,9 @@ git add images/ && git commit -m "Bilder aus GreenFusion-Präsentation ergänzt"
 - Kopiert die Bild-Bytes **1:1** aus dem Archiv — kein Re-Encoding, kein
   Skalieren, kein Neu-Komprimieren.
 - Benennt jede Datei nach der Folie, auf der sie zuerst vorkommt:
-  `slide07-01.png`, `slide07-02.jpg`, …
+  `slide007-01.png`, `slide007-02.jpg`, … Die Stellenzahl richtet sich nach der
+  höchsten Foliennummer des Decks, damit die Dateien im Finder in der richtigen
+  Reihenfolge stehen (sonst landet `slide100` zwischen `slide10` und `slide11`).
 - Entfernt Duplikate über SHA-256. Ein Logo, das auf 30 Folien liegt, landet
   einmal im Ordner; das Manifest führt alle Fundstellen auf.
 - Legt Bilder aus Folien-Layouts, Mastern und Notizen sowie nicht referenzierte

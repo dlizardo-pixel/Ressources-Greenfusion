@@ -52,29 +52,45 @@ def slide_sort_key(name: str) -> tuple[int, str]:
     return (int(match.group(1)) if match else 0, name)
 
 
+def pad_trailing(name: str, width: int) -> str:
+    """"slide7" -> "slide007". Sorgt fuer korrekte alphabetische Sortierung."""
+    return re.sub(r"(\d+)$", lambda m: m.group(1).zfill(width), name)
+
+
+def number_width(rels: list[str]) -> int:
+    """Stellenzahl aus der hoechsten vorkommenden Nummer ableiten.
+
+    Decks mit mehr als 99 Folien sind normal; ohne diese Anpassung wuerde
+    slide100 zwischen slide10 und slide11 einsortiert.
+    """
+    numbers = [int(n) for rel in rels for n in re.findall(r"\d+", Path(rel).name)]
+    return max(2, len(str(max(numbers)))) if numbers else 2
+
+
 def parse_media_usage(archive: zipfile.ZipFile) -> dict[str, list[str]]:
     """Ordnet jeden Medien-Pfad den Folien/Layouts zu, die ihn referenzieren.
 
-    Rueckgabe: {"ppt/media/image3.png": ["slide07", "layout:slideLayout2"], ...}
+    Rueckgabe: {"ppt/media/image3.png": ["slide007", "layout:slideLayout002"], ...}
     """
     usage: dict[str, list[str]] = defaultdict(list)
     rels = [n for n in archive.namelist() if n.endswith(".xml.rels")]
+    width = number_width(rels)
 
     for rel_path in sorted(rels, key=slide_sort_key):
         part_dir = posixpath.dirname(posixpath.dirname(rel_path))  # z.B. ppt/slides
         owner = Path(rel_path).name[: -len(".xml.rels")]           # z.B. slide7
+        padded = pad_trailing(owner, width)
 
         if "/slides/" in rel_path + "/":
-            match = re.search(r"slide(\d+)$", owner)
-            label = f"slide{int(match.group(1)):02d}" if match else owner
+            label = padded
         elif "slideLayout" in owner:
-            label = f"layout:{owner}"
+            label = f"layout:{padded}"
         elif "slideMaster" in owner:
-            label = f"master:{owner}"
+            label = f"master:{padded}"
         elif "notesSlide" in owner:
-            label = f"notes:{owner}"
+            label = f"notes:{padded}"
         else:
-            label = owner
+            label = padded
 
         try:
             root = ET.fromstring(archive.read(rel_path))
