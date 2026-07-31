@@ -1,0 +1,11 @@
+# Python-Build-Artefakte
+__pycache__/
+*.py[cod]
+
+# Praesentations-Exporte: nur die extrahierten Bilder gehoeren ins Repo,
+# nicht der .pptx-Download selbst (schnell dreistellige MB, GitHub-Limit 100 MB).
+*.pptx
+*.potx
+
+# macOS
+.DS_Store
